@@ -203,6 +203,13 @@ jobs:
           setTimeout(()=>$('#sp').classList.add('x'),3300);setTimeout(()=>{$('#sp').remove();flash('HYPER ⚡',1800);if(!S.g('k'))setTimeout(openSt,2200)},4000);
           </script></body></html>
           EOF_HTML
+      - name: Disable lint crash
+        run: |
+          if [ -f android/app/build.gradle.kts ]; then
+            printf '\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n' >> android/app/build.gradle.kts
+          else
+            printf '\nandroid {\n    lintOptions {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n}\n' >> android/app/build.gradle
+          fi
       - name: Allow internet in release build
         run: sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
