@@ -15,7 +15,194 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter create . --platforms=android --project-name my_ai_app
+      - name: Create Android project
+        run: |
+          rm -rf lib android pubspec.yaml index.html main.dart
+          flutter create . --platforms=android --project-name my_ai_app
+      - name: Write Hyper app files
+        run: |
+          cat > pubspec.yaml <<'EOF_PUB'
+          name: my_ai_app
+          description: Hyper
+          publish_to: none
+          version: 1.0.0+1
+          environment:
+            sdk: '>=3.3.0 <4.0.0'
+          dependencies:
+            flutter:
+              sdk: flutter
+            webview_flutter: ^4.9.0
+          flutter:
+            uses-material-design: true
+            assets:
+              - index.html
+          EOF_PUB
+          cat > lib/main.dart <<'EOF_DART'
+          import 'package:flutter/material.dart';
+          import 'package:webview_flutter/webview_flutter.dart';
+
+          void main() {
+            WidgetsFlutterBinding.ensureInitialized();
+            runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: Shell()));
+          }
+
+          class Shell extends StatefulWidget {
+            const Shell({super.key});
+            @override
+            State<Shell> createState() => _ShellState();
+          }
+
+          class _ShellState extends State<Shell> {
+            late final WebViewController c = WebViewController()
+              ..setJavaScriptMode(JavaScriptMode.unrestricted)
+              ..setBackgroundColor(const Color(0xFF05070D))
+              ..loadFlutterAsset('index.html');
+
+            @override
+            Widget build(BuildContext context) => Scaffold(
+                  backgroundColor: const Color(0xFF05070D),
+                  body: SafeArea(child: WebViewWidget(controller: c)),
+                );
+          }
+          EOF_DART
+          cat > index.html <<'EOF_HTML'
+          <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+          <meta name="theme-color" content="#05070d"><title>Hyper</title>
+          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+Arabic:wght@400;600&display=swap">
+          <style>
+          *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+          html,body{height:100%;margin:0}
+          html{--a:#7dd3fc;--bg:#07101f}
+          html[data-s=spring]{--a:#f9a8d4;--bg:#0c1712}
+          html[data-s=summer]{--a:#fbbf24;--bg:#1d1008}
+          html[data-s=autumn]{--a:#fb923c;--bg:#1a0d07}
+          body{background:var(--bg);color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Noto Sans Arabic",system-ui,sans-serif;transition:background-color 2.5s;overflow:hidden}
+          body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 60% at 50% 0,#ffffff14,transparent),linear-gradient(transparent 55%,#00000073)}
+          #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+          #app{position:relative;height:100dvh;display:flex;flex-direction:column}
+          #log{flex:1;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 64px) 14px 12px;display:flex;flex-direction:column;gap:10px}
+          .m{max-width:86%;padding:10px 14px;border-radius:20px;line-height:1.6;font-size:16px;overflow-wrap:anywhere;animation:up .35s ease-out}
+          .u{align-self:flex-start;background:var(--a);color:#0b0b0b;border-bottom-right-radius:6px}
+          .b{align-self:flex-end;background:#ffffff17;backdrop-filter:blur(14px);border-bottom-left-radius:6px}
+          @keyframes up{from{opacity:0;transform:translateY(10px)}}
+          .m img,.m video{width:100%;border-radius:14px;margin-top:8px;display:block;min-height:140px;background:#ffffff14;animation:sh 1.4s infinite alternate}
+          @keyframes sh{to{background:#ffffff30}}
+          .m audio{width:100%;margin-top:8px}
+          .song{margin-top:8px;font-size:14px;white-space:pre-wrap}
+          button{font:inherit;border:0;cursor:pointer}
+          .pl{background:var(--a);color:#000;border-radius:99px;padding:8px 18px;font-weight:600;margin-top:8px}
+          #emp{margin:auto;text-align:center;opacity:.6}
+          #emp h1{font:800 44px Inter,sans-serif;letter-spacing:10px;margin:0 0 8px;direction:ltr}
+          #bar{display:flex;gap:8px;align-items:flex-end;padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
+          #in{flex:1;resize:none;max-height:120px;border:0;outline:0;border-radius:22px;padding:12px 16px;background:#ffffff1a;backdrop-filter:blur(16px);color:#fff;font:inherit;font-size:16px}
+          #in::placeholder{color:#ffffff80}
+          #sd{width:44px;height:44px;border-radius:50%;background:var(--a);color:#000;font-size:20px;transition:transform .15s}
+          #sd:active{transform:scale(.9)}
+          #isl{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);height:32px;width:108px;background:#000;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;z-index:30;transition:all .5s cubic-bezier(.34,1.4,.5,1);font-size:13px;font-weight:600;letter-spacing:2px;white-space:nowrap;box-shadow:0 0 0 1px #ffffff10;cursor:pointer}
+          #isl.o{width:min(300px,88vw);height:52px;border-radius:28px;letter-spacing:0;font-size:14px}
+          #isl i{width:8px;height:8px;border-radius:50%;background:var(--a);box-shadow:0 0 10px var(--a);animation:pu 1.2s infinite}
+          @keyframes pu{50%{transform:scale(.5);opacity:.5}}
+          #sp{position:fixed;inset:0;background:#05070d;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .7s}
+          #sp.x{opacity:0;pointer-events:none}
+          .eyes{display:flex;gap:24px;animation:pop .6s both}
+          .ey{width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:30px;color:#05070d}
+          .ey.w{animation:wk 1.3s .7s both}
+          @keyframes wk{35%,65%{transform:scaleY(.07)}}
+          @keyframes pop{from{transform:scale(.3);opacity:0}}
+          #sp h1{margin:0;font:800 40px Inter,sans-serif;color:#fff;direction:ltr;opacity:0;letter-spacing:0;animation:wm 1s 1.7s both}
+          @keyframes wm{to{opacity:1;letter-spacing:12px}}
+          #xm{position:fixed;top:0;left:0;right:0;display:none;justify-content:space-around;pointer-events:none;z-index:20}
+          #xm span{width:10px;height:15px;border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c);animation:tw 1.6s infinite alternate}
+          @keyframes tw{from{opacity:.25}}
+          #rm{display:none;pointer-events:none}
+          #rm i{position:fixed;top:calc(env(safe-area-inset-top,0px) + 34px);font-style:normal;font-size:38px;z-index:20;transform-origin:top;filter:drop-shadow(0 0 12px #fbbf24);animation:sw 4s ease-in-out infinite alternate}
+          #rm i:first-child{left:6%}#rm i:last-child{right:6%;animation-delay:-2s}
+          @keyframes sw{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+          #st{position:fixed;inset:0;background:#000a;z-index:40;display:none;align-items:flex-end}
+          #st.o{display:flex}
+          #st>div{width:100%;background:#15171f;border-radius:26px 26px 0 0;padding:22px 18px calc(env(safe-area-inset-bottom,0px) + 22px)}
+          #st h3{margin:0 0 12px}
+          #st label{display:block;font-size:13px;opacity:.8;margin-bottom:12px}
+          #st input,#st textarea{display:block;width:100%;margin-top:6px;border:0;border-radius:14px;padding:12px;background:#ffffff14;color:#fff;font:inherit;font-size:15px}
+          #st p{font-size:12px;opacity:.6;direction:ltr;text-align:center}
+          </style></head><body>
+          <canvas id="fx"></canvas><div id="xm"></div><div id="rm"><i>🏮</i><i>🏮</i></div>
+          <div id="isl"><i></i><span id="it">HYPER</span></div>
+          <div id="app"><div id="log"><div id="emp"><h1>HYPER</h1><p>اسأل أي حاجة، أو اطلب صورة، فيديو، أغنية أو صوت</p></div></div>
+          <div id="bar"><textarea id="in" rows="1" placeholder="اكتب لـ Hyper..."></textarea><button id="sd">↑</button></div></div>
+          <div id="st"><div><h3>إعدادات Hyper</h3>
+          <label>مفتاح Pollinations المجاني<input id="k" type="password" dir="ltr"></label>
+          <label>الموديل<input id="md" dir="ltr" placeholder="mistralai/mistral-large-3"></label>
+          <label>شخصية Hyper (اختياري)<textarea id="ps" rows="3"></textarea></label>
+          <p>enter.pollinations.ai - free key, no card</p>
+          <button class="pl" id="sv" style="width:100%;padding:13px">حفظ</button></div></div>
+          <div id="sp"><div class="eyes"><div class="ey">⚡</div><div class="ey w">⚡</div></div><h1>HYPER</h1></div>
+          <script>
+          const $=s=>document.querySelector(s),G='https://gen.pollinations.ai',mem={};
+          const S={g:k=>{try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+          let busy=0,cur='',hist=[];try{hist=JSON.parse(S.g('h')||'[]')}catch(e){}
+          const TAG=/\[\[(image|video|say|song):\s*([\s\S]*?)\]\]/g;
+          const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+          function isl(t){$('#it').textContent=t||'HYPER';$('#isl').classList.toggle('o',!!t)}
+          function flash(t,ms){isl(t);setTimeout(()=>isl(),ms||2200)}
+          function add(c,t){const e=$('#emp');if(e)e.remove();const d=document.createElement('div');d.className='m '+c;d.innerHTML=esc(t);$('#log').appendChild(d);$('#log').scrollTop=1e9;return d}
+          const SYS=()=>'أنت Hyper، ذكاء اصطناعي حقيقي ومساعد شخصي. '+(S.g('ps')||'اتكلم بالعامية المصرية بأسلوب ودود ومختصر ومفيد، وجاوب على كلام المستخدم بالظبط.')+'\nتقدر تولّد وسائط بالوسوم دي، اكتب الوسم بعد جملة قصيرة:\n[[image: وصف مفصل بالإنجليزي]] للصور\n[[video: وصف بالإنجليزي]] للفيديو\n[[say: النص]] لو عاوز تنطق بصوت\n[[song: وصف الأغنية]] للأغاني\nاستخدم الوسم بس لما المستخدم يطلبه صراحة. تاريخ النهارده: '+new Date().toLocaleDateString('ar-EG');
+          async function llm(m){const r=await fetch(G+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.g('k')},body:JSON.stringify({model:S.g('md')||'mistralai/mistral-large-3',temperature:.8,messages:m})});const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message.content;if(!a)throw Error((j.error&&j.error.message)||j.message||r.status);return a}
+          let ac=null;
+          function play(s,b){if(ac){ac.close();ac=null;b.textContent='▶ شغّل';return}
+          ac=new AudioContext();let t=ac.currentTime+.1;const u=60/(s.bpm||100),T0=t;
+          for(const[n,d]of s.notes){const o=ac.createOscillator(),g=ac.createGain(),e=t+d*u;o.type='triangle';o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.03);g.gain.exponentialRampToValueAtTime(.0001,e);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(e);t=e}
+          b.textContent='■ وقّف';const me=ac;setTimeout(()=>{if(ac===me){ac.close();ac=null;b.textContent='▶ شغّل'}},(t-T0)*1000+300)}
+          async function mkSong(el,d){isl('Hyper بيألّف...');const w=document.createElement('div');w.className='song';w.textContent='🎵 بألّف...';el.appendChild(w);
+          try{const a=await llm([{role:'system',content:'رد بـ JSON فقط بدون أي شرح: {"title":"","lyrics":"٨ أسطر","bpm":100,"notes":[[64,1],[67,0.5]]} — notes لحن من ٣٢ نوتة، كل نوتة [رقم midi بين 55 و 79، عدد الأحزمة 0.5 أو 1 أو 2]'},{role:'user',content:d}]);
+          const s=JSON.parse(a.slice(a.indexOf('{'),a.lastIndexOf('}')+1));s.notes=s.notes.filter(n=>isFinite(n[0])&&isFinite(n[1]));
+          w.innerHTML='<b>'+esc(s.title||'أغنية')+'</b><br>'+esc(s.lyrics||'');const b=document.createElement('button');b.className='pl';b.textContent='▶ شغّل';b.onclick=()=>play(s,b);el.appendChild(b)}
+          catch(e){w.textContent='الأغنية ماطلعتش، جرّب تاني.'}}
+          async function out(a){const tags=[...a.matchAll(TAG)],el=add('b',a.replace(TAG,'').trim()||'تمام ✨'),K=encodeURIComponent(S.g('k'));
+          for(const[,k,v]of tags){const q=encodeURIComponent(v.trim());
+          if(k=='image')el.insertAdjacentHTML('beforeend','<img src="'+G+'/image/'+q+'?width=768&height=1024&key='+K+'" onload="this.style.animation=\'none\';$(\'#log\').scrollTop=1e9" onerror="this.alt=\'الصورة ماتحملتش\';this.style.animation=\'none\'">');
+          if(k=='video')el.insertAdjacentHTML('beforeend','<video controls playsinline src="'+G+'/video/'+q+'?key='+K+'"></video>');
+          if(k=='say')el.insertAdjacentHTML('beforeend','<audio controls autoplay src="'+G+'/audio/'+q+'?voice=nova&key='+K+'"></audio>');
+          if(k=='song')await mkSong(el,v)}
+          $('#log').scrollTop=1e9}
+          async function send(){const t=$('#in').value.trim();if(!t||busy)return;
+          if(!S.g('k')){openSt();return}
+          $('#in').value='';$('#in').style.height='auto';add('u',t);hist.push({role:'user',content:t});busy=1;isl('Hyper بيفكر...');
+          try{const a=await llm([{role:'system',content:SYS()}].concat(hist.slice(-16)));hist.push({role:'assistant',content:a});S.s('h',JSON.stringify(hist.slice(-40)));await out(a)}
+          catch(e){hist.pop();add('b','⚠️ '+e.message+' — لو المشكلة متكررة جرّب تغيّر الموديل من الإعدادات.')}
+          busy=0;isl()}
+          function openSt(){$('#k').value=S.g('k')||'';$('#md').value=S.g('md')||'';$('#ps').value=S.g('ps')||'';$('#st').classList.add('o')}
+          $('#isl').onclick=openSt;
+          $('#sv').onclick=()=>{S.s('k',$('#k').value.trim());S.s('md',$('#md').value.trim());S.s('ps',$('#ps').value.trim());$('#st').classList.remove('o');flash('اتحفظت ✅')};
+          $('#st').onclick=e=>{if(e.target.id=='st')$('#st').classList.remove('o')};
+          $('#sd').onclick=send;
+          $('#in').oninput=e=>{e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'};
+          $('#in').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+          for(const m of hist)add(m.role=='user'?'u':'b',m.content.replace(TAG,'').trim());
+          const cv=$('#fx'),cx=cv.getContext('2d');let W,H,P=[];
+          const COL={winter:['#fff','#dbeafe'],spring:['#f9a8d4','#fbcfe8','#fff1f2'],summer:['#fde68a','#fbbf24','#fff7ed'],autumn:['#fb923c','#dc2626','#b45309','#f59e0b']};
+          function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+          function np(r){const c=COL[cur],w=cur=='winter',su=cur=='summer';return{x:Math.random()*W,y:r?Math.random()*H:(su?H+10:-20),s:w?1.5+Math.random()*3:su?1+Math.random()*2.5:5+Math.random()*7,v:su?-(.2+Math.random()*.6):.5+Math.random()*1.4,p:Math.random()*6.28,r:Math.random()*6.28,c:c[Math.random()*c.length|0]}}
+          function mk(){P=Array.from({length:cur=='winter'?90:50},()=>np(true))}
+          function dr(t){cx.clearRect(0,0,W,H);
+          if(cur=='summer'){const g=cx.createRadialGradient(W*.85,0,0,W*.85,0,W*.9);g.addColorStop(0,'rgba(255,200,80,.35)');g.addColorStop(1,'rgba(255,200,80,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+          for(const p of P){p.y+=p.v;p.x+=Math.sin(t/900+p.p)*(cur=='winter'?.5:.9);p.r+=.02;if(p.y>H+20||p.y<-30)Object.assign(p,np(false));
+          cx.save();cx.translate(p.x,p.y);cx.fillStyle=p.c;cx.globalAlpha=cur=='summer'?.5+.5*Math.sin(t/500+p.p):.85;cx.beginPath();
+          if(cur=='winter'||cur=='summer')cx.arc(0,0,p.s,0,6.3);else{cx.rotate(p.r);cx.ellipse(0,0,p.s,p.s*(cur=='spring'?.55:.4),0,0,6.3)}
+          cx.fill();cx.restore()}
+          requestAnimationFrame(dr)}
+          function season(){const m=new Date().getMonth();return m<2||m>10?'winter':m<5?'spring':m<8?'summer':'autumn'}
+          function apply(){const s=season();if(s!=cur){cur=s;document.documentElement.dataset.s=s;mk()}
+          const d=new Date();let h=0;try{h=parseInt(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}).format(d))}catch(e){}
+          $('#xm').style.display=(d.getMonth()==11&&d.getDate()>=20)||(d.getMonth()==0&&d.getDate()<=2)?'flex':'none';
+          $('#rm').style.display=h==9?'block':'none'}
+          const lc=['#ff3b47','#3ddc84','#ffd23f','#4da3ff'];
+          for(let i=0;i<16;i++){const s=document.createElement('span');s.style.setProperty('--c',lc[i%4]);s.style.animationDelay=(i*.17)+'s';$('#xm').appendChild(s)}
+          addEventListener('resize',rs);rs();apply();setInterval(apply,60000);document.addEventListener('visibilitychange',apply);requestAnimationFrame(dr);
+          setTimeout(()=>$('#sp').classList.add('x'),3300);setTimeout(()=>{$('#sp').remove();flash('HYPER ⚡',1800);if(!S.g('k'))setTimeout(openSt,2200)},4000);
+          </script></body></html>
+          EOF_HTML
       - name: Allow internet in release build
         run: sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
